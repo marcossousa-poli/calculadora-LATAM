@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Costos y Mensualidades</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-body: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --table-header: #f1f5f9;
+            --accent-green: #059669;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            padding: 2rem 1rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.5rem;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        /* Botón discreto para activar modo descuentos */
+        .btn-toggle-discount {
+            background: none;
+            border: 1px dashed #cbd5e1;
+            color: #94a3b8;
+            padding: 0.3rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-toggle-discount:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-toggle-discount.active {
+            background-color: #fef2f2;
+            border-color: #fca5a5;
+            color: #dc2626;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 1.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        th {
+            background-color: var(--table-header);
+            padding: 0.75rem 1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        select, input[type="number"] {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background-color: #fff;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        select:focus, input[type="number"]:focus {
+            border-color: var(--primary);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-unico {
+            background-color: #fef3c7;
+            color: #d97706;
+        }
+
+        .badge-mensual {
+            background-color: #e0e7ff;
+            color: #4338ca;
+        }
+
+        .btn-add {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-add:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-delete {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 0.2rem 0.5rem;
+        }
+
+        /* Clases para ocultar/mostrar columnas de descuento */
+        .discount-col {
+            display: none;
+        }
+
+        .discount-mode .discount-col {
+            display: table-cell;
+        }
+
+        .original-price {
+            text-decoration: line-through;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            display: block;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .summary-card {
+            background-color: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem;
+        }
+
+        .summary-card.highlight {
+            background-color: #ecfdf5;
+            border-color: #a7f3d0;
+        }
+
+        .summary-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-card.highlight .summary-title {
+            color: var(--accent-green);
+        }
+
+        .summary-value {
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .summary-card.highlight .summary-value {
+            color: #065f46;
+        }
+
+        .discount-total-badge {
+            font-size: 0.85rem;
+            color: #dc2626;
+            font-weight: 600;
+            margin-top: 0.25rem;
+        }
+
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="mainContainer">
+    <div class="card">
+        <div class="header-container">
+            <h1>Calculadora de Costos y Mensualidades</h1>
+            <!-- Botón discreto o accesible mediante combinación de teclas Ctrl+Shift+D -->
+            <button class="btn-toggle-discount" id="btnToggleDiscount" onclick="toggleDiscountMode()" title="Atajo: Ctrl + Shift + D">
+                🔒 Descuentos
+            </button>
+        </div>
+        <p class="subtitle">Selecciona los productos o servicios para calcular el costo total de tu cotización.</p>
+
+        <div class="table-container">
+            <table id="itemsTable">
+                <thead>
+                    <tr>
+                        <th style="width: 35%;">Producto / Servicio</th>
+                        <th style="width: 12%;" class="text-center">Tipo</th>
+                        <th style="width: 13%;" class="text-right">Precio Un. (USD)</th>
+                        <th style="width: 12%;" class="text-center">Cantidad</th>
+                        <th style="width: 13%;" class="text-center discount-col">Desc (%)</th>
+                        <th style="width: 15%;" class="text-right">Subtotal</th>
+                        <th style="width: 5%;"></th>
+                    </tr>
+                </thead>
+                <tbody id="itemsBody">
+                    <!-- Dynamic Rows -->
+                </tbody>
+            </table>
+        </div>
+
+        <button class="btn-add" onclick="addRow()">+ Agregar Producto</button>
+    </div>
+
+    <div class="card">
+        <h1>Resumen de Estimación</h1>
+        <div class="summary-grid">
+            <div class="summary-card highlight">
+                <div class="summary-title">Primer Mes (Implantación + Mensualidad)</div>
+                <div class="summary-value" id="totalPrimerMes">$0.00</div>
+                <div class="discount-total-badge discount-col" id="descPrimerMes"></div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-title">Mensualidad Recurrente (A partir del Mes 2)</div>
+                <div class="summary-value" id="totalMensualidad">$0.00</div>
+                <div class="discount-total-badge discount-col" id="descMensualidad"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const catalog = [
+        { name: "Plan Entrada", type: "Mensual", price: 105.90 },
+        { name: "Plan Inicial", type: "Mensual", price: 169.90 },
+        { name: "Plan Expansión", type: "Mensual", price: 279.90 },
+        { name: "Plan Ilimitado", type: "Mensual", price: 999.90 },
+        { name: "Implantación (Pago Único)", type: "Pago Único", price: 239.90 },
+        { name: "Usuario Poli Flow", type: "Mensual", price: 9.90 },
+        { name: "Usuarios adicionales (Plan Expansión)", type: "Mensual", price: 19.90 },
+        { name: "Usuarios adicionales (Plan Entrada y Inicial)", type: "Mensual", price: 24.90 },
+        { name: "Canales Adicionales", type: "Mensual", price: 59.39 },
+        { name: "Paquete 100 Créditos", type: "Mensual", price: 3.60 },
+        { name: "Paquete 250 Créditos", type: "Mensual", price: 8.00 },
+        { name: "Paquete 500 Créditos", type: "Mensual", price: 14.00 },
+        { name: "Paquete 1000 Créditos", type: "Mensual", price: 24.00 },
+        { name: "Paquete 3000 Créditos", type: "Mensual", price: 60.00 },
+        { name: "Paquete 5000 Créditos", type: "Mensual", price: 90.00 },
+        { name: "Paquete 10000 Créditos", type: "Mensual", price: 160.00 },
+        { name: "Paquete 50000 Créditos", type: "Mensual", price: 600.00 }
+    ];
+
+    let discountModeActive = false;
+
+    function toggleDiscountMode() {
+        discountModeActive = !discountModeActive;
+        const container = document.getElementById('mainContainer');
+        const btn = document.getElementById('btnToggleDiscount');
+
+        if (discountModeActive) {
+            container.classList.add('discount-mode');
+            btn.classList.add('active');
+            btn.innerText = '🔓 Descuentos (Activo)';
+        } else {
+            container.classList.remove('discount-mode');
+            btn.classList.remove('active');
+            btn.innerText = '🔒 Descuentos';
+            // Al desactivar, podemos opcionalmente reiniciar los descuentos a 0
+            document.querySelectorAll('.discount-input').forEach(input => input.value = 0);
+        }
+        calculateTotals();
+    }
+
+    // Atajo de teclado secreto: Ctrl + Shift + D para activar/desactivar modo descuento
+    document.addEventListener('keydown', function(e) {
+        if (e.ctrlKey && e.shiftKey && (e.key === 'D' || e.key === 'd')) {
+            e.preventDefault();
+            toggleDiscountMode();
+        }
+    });
+
+    function addRow(selectedName = catalog[0].name, qty = 1, discount = 0) {
+        const tbody = document.getElementById('itemsBody');
+        const row = document.createElement('tr');
+
+        let options = catalog.map(item => 
+            `<option value="${item.name}" ${item.name === selectedName ? 'selected' : ''}>${item.name}</option>`
+        ).join('');
+
+        row.innerHTML = `
+            <td>
+                <select onchange="updateRow(this)">${options}</select>
+            </td>
+            <td class="text-center type-cell"></td>
+            <td class="text-right price-cell"></td>
+            <td>
+                <input type="number" min="1" value="${qty}" onchange="calculateTotals()" oninput="calculateTotals()">
+            </td>
+            <td class="discount-col">
+                <input type="number" class="discount-input" min="0" max="100" value="${discount}" placeholder="0" onchange="calculateTotals()" oninput="calculateTotals()">
+            </td>
+            <td class="text-right subtotal-cell">$0.00</td>
+            <td class="text-center"><button class="btn-delete" onclick="deleteRow(this)">✕</button></td>
+        `;
+
+        tbody.appendChild(row);
+        updateRow(row.querySelector('select'));
+    }
+
+    function updateRow(selectElement) {
+        const row = selectElement.closest('tr');
+        const item = catalog.find(i => i.name === selectElement.value);
+
+        if (item) {
+            const badgeClass = item.type === 'Pago Único' ? 'badge-unico' : 'badge-mensual';
+            row.querySelector('.type-cell').innerHTML = `<span class="badge ${badgeClass}">${item.type}</span>`;
+            row.querySelector('.price-cell').innerText = `$${item.price.toFixed(2)}`;
+            row.dataset.price = item.price;
+            row.dataset.type = item.type;
+        }
+        calculateTotals();
+    }
+
+    function deleteRow(button) {
+        const row = button.closest('tr');
+        row.remove();
+        calculateTotals();
+    }
+
+    function calculateTotals() {
+        const rows = document.querySelectorAll('#itemsBody tr');
+        let totalMensual = 0;
+        let totalUnico = 0;
+
+        let totalMensualSinDesc = 0;
+        let totalUnicoSinDesc = 0;
+
+        rows.forEach(row => {
+            const price = parseFloat(row.dataset.price) || 0;
+            const qtyInput = row.querySelector('input[type="number"]');
+            const qty = parseInt(qtyInput ? qtyInput.value : 1) || 0;
+            const type = row.dataset.type;
+
+            const descInput = row.querySelector('.discount-input');
+            const discountPct = discountModeActive && descInput ? (parseFloat(descInput.value) || 0) : 0;
+
+            const subtotalSinDesc = price * qty;
+            const subtotalConDesc = subtotalSinDesc * (1 - discountPct / 100);
+
+            if (discountModeActive && discountPct > 0) {
+                row.querySelector('.subtotal-cell').innerHTML = `
+                    <span class="original-price">$${subtotalSinDesc.toFixed(2)}</span>
+                    $${subtotalConDesc.toFixed(2)}
+                `;
+            } else {
+                row.querySelector('.subtotal-cell').innerText = `$${subtotalConDesc.toFixed(2)}`;
+            }
+
+            if (type === 'Pago Único') {
+                totalUnico += subtotalConDesc;
+                totalUnicoSinDesc += subtotalSinDesc;
+            } else if (type === 'Mensual') {
+                totalMensual += subtotalConDesc;
+                totalMensualSinDesc += subtotalSinDesc;
+            }
+        });
+
+        const primerMes = totalUnico + totalMensual;
+        const primerMesSinDesc = totalUnicoSinDesc + totalMensualSinDesc;
+
+        document.getElementById('totalPrimerMes').innerText = `$${primerMes.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+        document.getElementById('totalMensualidad').innerText = `$${totalMensual.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+
+        // Mostrar ahorro si el modo descuento está activo
+        const ahorroPrimerMes = primerMesSinDesc - primerMes;
+        const ahorroMensual = totalMensualSinDesc - totalMensual;
+
+        const descPrimerMesElem = document.getElementById('descPrimerMes');
+        const descMensualidadElem = document.getElementById('descMensualidad');
+
+        if (discountModeActive && ahorroPrimerMes > 0) {
+            descPrimerMesElem.innerText = `Ahorro aplicado: -$${ahorroPrimerMes.toFixed(2)}`;
+        } else {
+            descPrimerMesElem.innerText = '';
+        }
+
+        if (discountModeActive && ahorroMensual > 0) {
+            descMensualidadElem.innerText = `Ahorro aplicado: -$${ahorroMensual.toFixed(2)}/mes`;
+        } else {
+            descMensualidadElem.innerText = '';
+        }
+    }
+
+    // Inicializar con dos filas por defecto
+    addRow("Plan Inicial", 1);
+    addRow("Implantación (Pago Único)", 1);
+</script>
+
+</body>
+</html>
